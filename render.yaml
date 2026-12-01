@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sistema-matricula
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /alunos
+    envVars:
+      - key: SPRING_DATA_MONGODB_URI
+        sync: false

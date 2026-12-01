@@ -14,6 +14,18 @@ docker compose up --build
 
 Depois, acesse [http://localhost:8080](http://localhost:8080). O Docker Compose inicia o MongoDB e aguarda o banco ficar disponível antes de iniciar a aplicação. Os dados ficam no volume `mongodb_data`.
 
+## Deploy no Render
+
+O arquivo `render.yaml` configura a aplicação como um serviço Docker no Render. O banco é externo e deve ser criado no MongoDB Atlas.
+
+1. No Atlas, crie um cluster, um usuário de banco e uma base chamada `matricula_db`. Copie a URI de conexão fornecida pelo Atlas.
+2. No Atlas, configure **Network Access** para permitir conexões do serviço hospedado. Restrinja o acesso aos endereços de saída do serviço sempre que possível. Evite `0.0.0.0/0` com dados reais, pois essa regra permite conexões de qualquer endereço.
+3. No Render, crie um Blueprint conectado a este repositório e aplique o `render.yaml`.
+4. Quando solicitado, defina `SPRING_DATA_MONGODB_URI` com a URI do Atlas. Mantenha usuário e senha somente nas variáveis de ambiente do Render; não os grave no repositório.
+5. Acompanhe o deploy. Quando ele concluir, abra a URL pública gerada pelo Render e confira as páginas de alunos, cursos e matrículas.
+
+A aplicação lê a porta da variável `PORT` definida pela plataforma; quando essa variável não existe, usa `8080`. O `docker-compose.yml` continua sendo a opção para execução local e conecta a aplicação ao serviço `mongodb` da rede Docker.
+
 ## Executar localmente
 
 Requisitos: Java 21, Maven e MongoDB disponível em `localhost:27017`.
