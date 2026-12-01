@@ -1,5 +1,9 @@
 # Materiais acadêmicos locais
 /docs/
+!/docs/
+/docs/*
+!/docs/api-e-documentacao.md
+!/docs/openapi.yaml
 
 # Artefatos gerados pelo Maven
 /target/

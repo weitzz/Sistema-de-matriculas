@@ -1,0 +1,498 @@
+openapi: 3.1.0
+info:
+  title: Sistema de Matrícula — Interface HTTP web
+  version: 1.0.0
+  description: >-
+    Contrato das rotas Spring MVC implementadas pelo Sistema de Matrícula.
+    A aplicação renderiza páginas Thymeleaf em HTML e recebe formulários
+    application/x-www-form-urlencoded. Não há endpoints REST JSON nesta versão.
+    Consulte docs/api-e-documentacao.md para regras, exemplos e análise.
+servers:
+  - url: http://localhost:8080
+    description: Execução local padrão
+tags:
+  - name: Início
+  - name: Alunos
+  - name: Cursos
+  - name: Matrículas
+paths:
+  /:
+    get:
+      tags: [Início]
+      operationId: abrirInicio
+      summary: Redireciona para a listagem de alunos
+      responses:
+        '302':
+          description: Redirecionamento para a página de alunos.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /alunos
+              example: /alunos
+
+  /alunos:
+    get:
+      tags: [Alunos]
+      operationId: listarAlunos
+      summary: Exibe a listagem de alunos
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+
+  /alunos/novo:
+    get:
+      tags: [Alunos]
+      operationId: exibirFormularioNovoAluno
+      summary: Exibe o formulário de cadastro de aluno
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+
+  /alunos/salvar:
+    post:
+      tags: [Alunos]
+      operationId: cadastrarAluno
+      summary: Cadastra um aluno
+      description: >-
+        Em caso de sucesso, redireciona para /alunos. Erros de campo ou CPF
+        duplicado retornam novamente o formulário com status 200 e mensagens HTML.
+      requestBody:
+        $ref: '#/components/requestBodies/AlunoForm'
+      responses:
+        '200':
+          description: Formulário HTML reapresentado por erro de validação ou CPF duplicado.
+          content:
+            text/html:
+              schema:
+                type: string
+        '302':
+          description: Aluno cadastrado; redirecionamento à listagem.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /alunos
+              example: /alunos
+
+  /alunos/{id}/editar:
+    get:
+      tags: [Alunos]
+      operationId: exibirFormularioEdicaoAluno
+      summary: Exibe o formulário de edição de aluno
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /alunos/{id}/atualizar:
+    post:
+      tags: [Alunos]
+      operationId: atualizarAluno
+      summary: Atualiza um aluno
+      description: >-
+        O identificador do caminho determina o registro atualizado. Erros de
+        validação ou CPF já usado por outro aluno reapresentam o formulário com
+        status 200 e mensagens HTML.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        $ref: '#/components/requestBodies/AlunoForm'
+      responses:
+        '200':
+          description: Formulário HTML reapresentado por erro de validação ou CPF duplicado.
+          content:
+            text/html:
+              schema:
+                type: string
+        '302':
+          description: Aluno atualizado; redirecionamento à listagem.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /alunos
+              example: /alunos
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /alunos/{id}/excluir:
+    post:
+      tags: [Alunos]
+      operationId: excluirAluno
+      summary: Exclui um aluno sem matrículas associadas
+      description: >-
+        Se o aluno tiver matrículas, a exclusão é recusada e a aplicação
+        redireciona à listagem com mensagem de erro.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '302':
+          description: Redirecionamento à listagem após a operação, com mensagem de sucesso ou erro.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /alunos
+              example: /alunos
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /cursos:
+    get:
+      tags: [Cursos]
+      operationId: listarCursos
+      summary: Exibe a listagem de cursos
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+
+  /cursos/novo:
+    get:
+      tags: [Cursos]
+      operationId: exibirFormularioNovoCurso
+      summary: Exibe o formulário de cadastro de curso
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+
+  /cursos/salvar:
+    post:
+      tags: [Cursos]
+      operationId: cadastrarCurso
+      summary: Cadastra um curso
+      description: Erros de validação reapresentam o formulário HTML com status 200.
+      requestBody:
+        $ref: '#/components/requestBodies/CursoForm'
+      responses:
+        '200':
+          description: Formulário HTML reapresentado por erro de validação.
+          content:
+            text/html:
+              schema:
+                type: string
+        '302':
+          description: Curso cadastrado; redirecionamento à listagem.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /cursos
+              example: /cursos
+
+  /cursos/{id}:
+    get:
+      tags: [Cursos]
+      operationId: consultarAlunosDoCurso
+      summary: Exibe o curso, seus alunos matriculados e as vagas disponíveis
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Página HTML com os dados do curso, matrículas e vagas disponíveis.
+          content:
+            text/html:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /cursos/{id}/editar:
+    get:
+      tags: [Cursos]
+      operationId: exibirFormularioEdicaoCurso
+      summary: Exibe o formulário de edição de curso
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /cursos/{id}/atualizar:
+    post:
+      tags: [Cursos]
+      operationId: atualizarCurso
+      summary: Atualiza um curso
+      description: >-
+        Não é permitido reduzir vagas abaixo do total de matrículas existentes.
+        Essa regra ou um erro de campo reapresenta o formulário HTML com status 200.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        $ref: '#/components/requestBodies/CursoForm'
+      responses:
+        '200':
+          description: Formulário HTML reapresentado por erro de validação ou vagas insuficientes.
+          content:
+            text/html:
+              schema:
+                type: string
+        '302':
+          description: Curso atualizado; redirecionamento à listagem.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /cursos
+              example: /cursos
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /cursos/{id}/excluir:
+    post:
+      tags: [Cursos]
+      operationId: excluirCurso
+      summary: Exclui um curso sem matrículas associadas
+      description: >-
+        Se o curso tiver matrículas, a exclusão é recusada e a aplicação
+        redireciona à listagem com mensagem de erro.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '302':
+          description: Redirecionamento à listagem após a operação, com mensagem de sucesso ou erro.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /cursos
+              example: /cursos
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /matriculas:
+    get:
+      tags: [Matrículas]
+      operationId: listarMatriculas
+      summary: Exibe a listagem de matrículas com nomes de aluno e curso
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+
+  /matriculas/novo:
+    get:
+      tags: [Matrículas]
+      operationId: exibirFormularioNovaMatricula
+      summary: Exibe o formulário de matrícula
+      description: A data da matrícula é inicialmente preenchida com a data atual do servidor.
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+
+  /matriculas/salvar:
+    post:
+      tags: [Matrículas]
+      operationId: registrarMatricula
+      summary: Registra uma matrícula
+      description: >-
+        Exige referências existentes, ausência de matrícula duplicada e vaga
+        disponível. Erros de campo ou regra de negócio reapresentam o formulário
+        HTML com status 200 e uma mensagem.
+      requestBody:
+        $ref: '#/components/requestBodies/MatriculaForm'
+      responses:
+        '200':
+          description: Formulário HTML reapresentado por erro de validação ou regra de negócio.
+          content:
+            text/html:
+              schema:
+                type: string
+        '302':
+          description: Matrícula criada; redirecionamento à listagem.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /matriculas
+              example: /matriculas
+
+  /matriculas/{id}/editar:
+    get:
+      tags: [Matrículas]
+      operationId: exibirFormularioEdicaoMatricula
+      summary: Exibe o formulário de edição de matrícula
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginaHtml'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /matriculas/{id}/atualizar:
+    post:
+      tags: [Matrículas]
+      operationId: atualizarMatricula
+      summary: Atualiza uma matrícula
+      description: >-
+        Valida a existência do aluno e do curso, impede duplicidade e verifica
+        vagas se a matrícula for transferida para outro curso. Falhas reapresentam
+        o formulário HTML com status 200 e uma mensagem.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        $ref: '#/components/requestBodies/MatriculaForm'
+      responses:
+        '200':
+          description: Formulário HTML reapresentado por erro de validação ou regra de negócio.
+          content:
+            text/html:
+              schema:
+                type: string
+        '302':
+          description: Matrícula atualizada; redirecionamento à listagem.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /matriculas
+              example: /matriculas
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /matriculas/{id}/excluir:
+    post:
+      tags: [Matrículas]
+      operationId: excluirMatricula
+      summary: Exclui uma matrícula
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '302':
+          description: Matrícula excluída; redirecionamento à listagem.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /matriculas
+              example: /matriculas
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+components:
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      description: Identificador opaco gerado pelo MongoDB.
+      schema:
+        type: string
+      example: 65f0c1a2b3d4e5f678901234
+  requestBodies:
+    AlunoForm:
+      required: true
+      description: Campos do formulário de aluno. CPF aceita 11 dígitos ou pontuação padrão.
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            $ref: '#/components/schemas/AlunoForm'
+          examples:
+            cadastro:
+              value:
+                nome: Maria da Silva
+                cpf: 123.456.789-01
+                email: maria@example.com
+    CursoForm:
+      required: true
+      description: Campos do formulário de curso.
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            $ref: '#/components/schemas/CursoForm'
+          examples:
+            cadastro:
+              value:
+                nome: Engenharia de Software
+                cargaHoraria: 160
+                vagas: 25
+    MatriculaForm:
+      required: true
+      description: Campos do formulário de matrícula; data no formato YYYY-MM-DD.
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            $ref: '#/components/schemas/MatriculaForm'
+          examples:
+            cadastro:
+              value:
+                alunoId: 65f0c1a2b3d4e5f678901234
+                cursoId: 65f0c1a2b3d4e5f678901235
+                dataMatricula: '2026-11-18'
+  responses:
+    PaginaHtml:
+      description: Página HTML renderizada pelo Thymeleaf.
+      content:
+        text/html:
+          schema:
+            type: string
+    NaoEncontrado:
+      description: >-
+        Registro inexistente. O Spring Boot gera a resposta conforme a negociação
+        de conteúdo e a configuração padrão; não há um esquema de erro estável da aplicação.
+      content:
+        text/html:
+          schema:
+            type: string
+        application/json:
+          schema:
+            type: object
+            additionalProperties: true
+  schemas:
+    AlunoForm:
+      type: object
+      required: [nome, cpf, email]
+      properties:
+        nome:
+          type: string
+          maxLength: 120
+          example: Maria da Silva
+        cpf:
+          type: string
+          pattern: '^(?:[0-9]{11}|[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2})$'
+          description: Formato validado; pontuação é removida antes de verificar duplicidade e persistir.
+          example: 123.456.789-01
+        email:
+          type: string
+          format: email
+          maxLength: 160
+          example: maria@example.com
+    CursoForm:
+      type: object
+      required: [nome, cargaHoraria, vagas]
+      properties:
+        nome:
+          type: string
+          maxLength: 120
+          example: Engenharia de Software
+        cargaHoraria:
+          type: integer
+          minimum: 1
+          description: Carga horária em horas.
+          example: 160
+        vagas:
+          type: integer
+          minimum: 1
+          description: Não pode ser menor que o total de matrículas existentes ao atualizar.
+          example: 25
+    MatriculaForm:
+      type: object
+      required: [alunoId, cursoId, dataMatricula]
+      properties:
+        alunoId:
+          type: string
+          description: Identificador de um aluno existente.
+          example: 65f0c1a2b3d4e5f678901234
+        cursoId:
+          type: string
+          description: Identificador de um curso existente.
+          example: 65f0c1a2b3d4e5f678901235
+        dataMatricula:
+          type: string
+          format: date
+          example: '2026-11-18'

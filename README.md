@@ -84,4 +84,9 @@ Na inicialização, a aplicação completa as coleções de alunos e cursos até
 - `src/main/resources/templates/` — páginas Thymeleaf.
 - `src/main/resources/static/` — arquivos CSS e demais recursos estáticos.
 
-O relatório acadêmico em Markdown e DOCX fica na pasta local `docs/`. Essa pasta está listada no `.gitignore` e não é incluída no controle de versão.
+## Documentação da API
+
+A aplicação oferece uma interface HTTP MVC renderizada com Thymeleaf. A referência descreve as rotas, formulários, respostas e regras atualmente implementados; ela não representa uma API REST JSON.
+
+- [Referência da API e análise da documentação](docs/api-e-documentacao.md)
+- [Contrato OpenAPI 3.1](docs/openapi.yaml)
