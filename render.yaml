@@ -7,5 +7,5 @@ services:
     dockerContext: .
     healthCheckPath: /alunos
     envVars:
-      - key: SPRING_DATA_MONGODB_URI
+      - key: mongodb+srv://weitzeltati_db_user:MZKaWUdZnvc6uKyJ@cluster0.drblmip.mongodb.net/matricula_db
         sync: false

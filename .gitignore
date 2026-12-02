@@ -7,3 +7,6 @@
 
 # Artefatos gerados pelo Maven
 /target/
+
+# Credenciais e configurações locais
+/.env
