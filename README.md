@@ -18,6 +18,8 @@ Depois, acesse [http://localhost:8080](http://localhost:8080). O Docker Compose 
 
 O arquivo `render.yaml` configura a aplicação como um serviço Docker no Render. O banco é externo e deve ser criado no MongoDB Atlas.
 
+Acesse a aplicação publicada: [Sistema de Matrícula](https://sistema-de-matriculas-l47t.onrender.com/alunos).
+
 1. No Atlas, crie um cluster, um usuário de banco e uma base chamada `matricula_db`. Copie a URI de conexão fornecida pelo Atlas.
 2. No Atlas, configure **Network Access** para permitir conexões do serviço hospedado. Restrinja o acesso aos endereços de saída do serviço sempre que possível. Evite `0.0.0.0/0` com dados reais, pois essa regra permite conexões de qualquer endereço.
 3. No Render, crie um Blueprint conectado a este repositório e aplique o `render.yaml`.
